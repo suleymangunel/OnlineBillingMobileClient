@@ -106,7 +106,12 @@ I still work where hardware meets software. For my current approach to device se
 
 - I was the first developer in Turkey to use the Casio IT-9000 in a commercial application.
 - I embedded the Turkish lira symbol (₺) in the terminal, on screen and on printouts. We were the first company to do
-  it, and others followed the solution.
+  it, and others followed the solution. On the invoice, the symbol is character `0xA8` of the `AbakuTLSymSans` font,
+  printed for the daily spend and the invoice total: [`AnaFRM.cs`](legacy/OFMC/AnaFRM.cs#L1165-L1166).
+
+  ```csharp
+  g.DrawString(((char)0xA8).ToString(), new Font("AbakuTLSymSans", 13 - 1, FontStyle.Regular), ...); // invoice total
+  ```
 
 ## Repository layout
 

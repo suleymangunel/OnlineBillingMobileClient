@@ -107,7 +107,12 @@ Bugün de donanımla yazılımın buluştuğu yerde çalışıyorum. Cihaz güve
 
 - Casio IT-9000'i Türkiye'de ticari bir uygulamada kullanan ilk geliştirici oldum.
 - TL simgesini (₺) terminalde ekranda ve çıktıda kullanılacak şekilde gömdüm. Bunu yapan ilk şirket olduk, başkaları da
-  çözümü izledi.
+  çözümü izledi. Faturada simge, `AbakuTLSymSans` yazı tipindeki `0xA8` karakteriyle günlük harcama ve fatura toplamı
+  için basılıyor: [`AnaFRM.cs`](legacy/OFMC/AnaFRM.cs#L1165-L1166).
+
+  ```csharp
+  g.DrawString(((char)0xA8).ToString(), new Font("AbakuTLSymSans", 13 - 1, FontStyle.Regular), ...); // fatura toplamı
+  ```
 
 ## Depo yapısı
 
