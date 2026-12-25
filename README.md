@@ -11,7 +11,7 @@ basılıyordu.
 | **Ölçek** | Ayda on binlerce fatura |
 | **Cihaz** | Casio IT-9000 endüstriyel el terminali: barkod okuyucu, dahili yazıcı, GPS, kamera, mobil veri |
 | **İstemci** | C#, .NET Compact Framework 3.5, Windows Mobile, P/Invoke ile yerel (native) çağrılar |
-| **Sunucu tarafı** | SOAP web servisleri |
+| **Sunucu tarafı** | SOAP web servisleri, MS SQL Server ve Oracle 11g |
 | **Rolüm** | Terminalleri satın aldım; istemci ve sunucu yazılımını tasarlayıp geliştirdim |
 
 El terminalinde çalışan özgün istemci, hassas değerleri maskelenmiş olarak [`legacy/`](legacy/) klasöründe. Sunucu
@@ -73,6 +73,12 @@ durur, fiyat değiştiğinde sahadaki cihazları güncellemek gerekmez.
 - **Fotoğraf:** Sahada fotoğraf çeker ve yazılı açıklama ekler.
 - **Erişim kontrolü:** Hem cihazın donanım kimlikleri hem de kullanıcının girişi doğrulanır. Girişler kaydedilir.
 
+## Terminalin çevresindeki sistem
+
+- **Saha takibi:** Terminallerin GPS konumu Google Haritalar üzerinde izleniyordu.
+- **Görüntü sunucusu:** Terminal kamerasıyla çekilen fotoğraflar sunucuya aktarılıyordu.
+- **Banka entegrasyonu:** Bankalarla entegrasyon ve eşzamanlı fatura aktarımı için web servisleri hazırladım.
+
 ## Tasarım kararları
 
 | Karar | Gerekçe | Bedeli |
@@ -97,6 +103,12 @@ durur, fiyat değiştiğinde sahadaki cihazları güncellemek gerekmez.
 Bugün de donanımla yazılımın buluştuğu yerde çalışıyorum. Cihaz güvenliği ve test konusundaki güncel yaklaşımım için
 [MCPWatch](https://github.com/suleymangunel/MCPWatch) projesine bakabilirsiniz.
 
+## Türkiye'de ilkler
+
+- Casio IT-9000'i Türkiye'de ticari bir uygulamada kullanan ilk geliştirici oldum.
+- TL simgesini (₺) terminalde ekranda ve çıktıda kullanılacak şekilde gömdüm. Bunu yapan ilk şirket olduk, başkaları da
+  çözümü izledi.
+
 ## Depo yapısı
 
 | Yol | İçerik |
@@ -110,3 +122,10 @@ Bugün de donanımla yazılımın buluştuğu yerde çalışıyorum. Cihaz güve
 
 Kod yalnızca inceleme amacıyla yayımlanmıştır, açık kaynak lisansı yoktur. Yayımlamadan önce nelerin değiştirildiği
 [`legacy/README.md`](legacy/README.md) dosyasında.
+
+## Yazar
+
+**Süleyman Günel**, 1990'lardan beri yazılım geliştiriyor. Şubat 1994'te TÜBİTAK'ın "Ayın Genç Programcısı"
+seçildi.
+[suleymangunel.com](https://suleymangunel.com) · [LinkedIn](https://www.linkedin.com/in/suleymangunel) ·
+[GitHub](https://github.com/suleymangunel)

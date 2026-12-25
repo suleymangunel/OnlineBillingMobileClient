@@ -11,7 +11,7 @@ customer's door.
 | **Scale** | Tens of thousands of invoices a month |
 | **Device** | Casio IT-9000 rugged handheld: barcode imager, built-in printer, GPS, camera, mobile data |
 | **Client** | C#, .NET Compact Framework 3.5, Windows Mobile, native calls through P/Invoke |
-| **Back end** | SOAP web services |
+| **Back end** | SOAP web services, MS SQL Server and Oracle 11g |
 | **My role** | Purchased the terminals; designed and built the client and the server software |
 
 The original handheld client is in [`legacy/`](legacy/), with sensitive values masked. The server side is not part of
@@ -72,6 +72,12 @@ tax rules live in one place and a price change needs no update in the field.
 - **Photos:** take a picture on site and attach a written note.
 - **Access control:** both the device's hardware IDs and the user's login must be accepted. Sign-ins are logged.
 
+## The system around the terminal
+
+- **Field tracking:** terminal GPS positions were followed on Google Maps.
+- **Image server:** photos taken with the terminal camera were transferred to a server.
+- **Bank integration:** I built the web services for integration with banks and simultaneous bill transfer.
+
 ## Design decisions
 
 | Decision | Why | Cost |
@@ -96,6 +102,12 @@ tax rules live in one place and a price change needs no update in the field.
 I still work where hardware meets software. For my current approach to device security and testing, see
 [MCPWatch](https://github.com/suleymangunel/MCPWatch).
 
+## Firsts in Turkey
+
+- I was the first developer in Turkey to use the Casio IT-9000 in a commercial application.
+- I embedded the Turkish lira symbol (₺) in the terminal, on screen and on printouts. We were the first company to do
+  it, and others followed the solution.
+
 ## Repository layout
 
 | Path | Content |
@@ -109,3 +121,10 @@ I still work where hardware meets software. For my current approach to device se
 
 The code is published for reference and carries no open-source licence. See [`legacy/README.en.md`](legacy/README.en.md) for
 what was changed before publishing.
+
+## Author
+
+**Süleyman Günel** has been writing software since the 1990s. In February 1994, TÜBİTAK (the Scientific and
+Technological Research Council of Turkey) named him Teenage Programmer of the Month.
+[suleymangunel.com](https://suleymangunel.com) · [LinkedIn](https://www.linkedin.com/in/suleymangunel) ·
+[GitHub](https://github.com/suleymangunel)
