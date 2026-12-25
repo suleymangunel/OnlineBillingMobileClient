@@ -1,109 +1,112 @@
-# Online Billing for a Natural Gas Utility
+Türkçe | [English](README.en.md)
 
-**Case study, 2012.** A gas distribution company moved its field billing from offline to online. Meter readers could
-scan a gas meter, get the invoice calculated by the back office over the mobile network, and print it at the
-customer's door.
+# Doğal Gaz Dağıtımında Çevrimiçi Faturalama
+
+**Vaka çalışması, 2012.** Bir doğal gaz dağıtım şirketi, saha faturalamasını çevrimdışından çevrimiçine taşıdı. Sayaç
+okuma görevlisi sayacın barkodunu okutuyor, fatura merkezde hesaplanıp mobil ağ üzerinden geliyor ve abonenin kapısında
+basılıyordu.
 
 | | |
 |---|---|
-| **Scale** | Tens of thousands of invoices a month |
-| **Device** | Casio IT-9000 rugged handheld: barcode imager, built-in printer, GPS, camera, mobile data |
-| **Client** | C#, .NET Compact Framework 3.5, Windows Mobile, native calls through P/Invoke |
-| **Back end** | SOAP web services |
-| **My role** | Purchased the terminals; designed and built the client and the server software |
+| **Ölçek** | Ayda on binlerce fatura |
+| **Cihaz** | Casio IT-9000 endüstriyel el terminali: barkod okuyucu, dahili yazıcı, GPS, kamera, mobil veri |
+| **İstemci** | C#, .NET Compact Framework 3.5, Windows Mobile, P/Invoke ile yerel (native) çağrılar |
+| **Sunucu tarafı** | SOAP web servisleri |
+| **Rolüm** | Terminalleri satın aldım; istemci ve sunucu yazılımını tasarlayıp geliştirdim |
 
-The original handheld client is in [`legacy/`](legacy/), with sensitive values masked. The server side is not part of
-this repository.
+El terminalinde çalışan özgün istemci, hassas değerleri maskelenmiş olarak [`legacy/`](legacy/) klasöründe. Sunucu
+tarafı bu depoda yer almıyor.
 
-## The problem
+## Problem
 
-With offline billing, the handheld and the billing system only agree after synchronisation. Until then, a printed
-invoice can be based on old data, and the office cannot see what is happening in the field.
+Çevrimdışı faturalamada terminal ile fatura sistemi ancak eşitleme yapıldığında aynı bilgiye sahip olur. O ana kadar
+basılan fatura eski veriye dayanabilir, merkez de sahada ne olduğunu göremez.
 
-Going online fixes that, but moves the difficulty to the device. It has to depend on a mobile connection, talk to
-several kinds of hardware, last on a battery, and stay usable for someone standing at a gas meter.
+Çevrimiçine geçmek bunu çözer, ama zorluğu cihaza taşır. Cihaz mobil bağlantıya bağımlı hâle gelir, birçok donanımla
+aynı anda konuşur, pille çalışır ve sayacın başında ayakta duran biri tarafından rahatça
+kullanılabilmelidir.
 
-## How it works
+## Nasıl çalışıyor
 
 ```mermaid
 flowchart LR
-    subgraph T["Casio IT-9000 terminal"]
-        UI["Billing client<br/>C# / .NET CF 3.5"]
-        HW["Barcode imager, printer,<br/>GPS, camera, GSM module"]
+    subgraph T["Casio IT-9000 terminali"]
+        UI["Faturalama istemcisi<br/>C# / .NET CF 3.5"]
+        HW["Barkod okuyucu, yazıcı,<br/>GPS, kamera, GSM modülü"]
         UI <--> HW
     end
-    UI -->|"SOAP over mobile data<br/>or local network"| WS["Billing web service"]
-    UI -->|"device licence check"| LS["Licence service"]
-    WS --> DB[("Billing system")]
-    SUP["Supervisor's phone"] -.->|"SMS commands"| UI
+    UI -->|"Mobil veri veya<br/>yerel ağ üzerinden SOAP"| WS["Fatura web servisi"]
+    UI -->|"cihaz lisans kontrolü"| LS["Lisans servisi"]
+    WS --> DB[("Fatura sistemi")]
+    SUP["Yetkilinin telefonu"] -.->|"SMS komutları"| UI
 ```
 
-### Issuing an invoice
+### Fatura kesme akışı
 
 ```mermaid
 sequenceDiagram
-    actor R as Meter reader
+    actor R as Sayaç okuma görevlisi
     participant T as Terminal
-    participant S as Billing service
-    R->>T: Pull trigger, scan the meter barcode
-    R->>T: Enter the meter index
-    T->>T: Check signal strength and input
-    T->>S: Meter no, index, terminal and staff IDs
-    S->>S: Calculate and record the invoice
-    S-->>T: Invoice lines, unpaid invoices, messages to print
-    T->>R: Print the invoice on the spot
+    participant S as Fatura servisi
+    R->>T: Tetiğe basar, sayacın barkodunu okutur
+    R->>T: Sayaç endeksini girer
+    T->>T: Sinyal gücünü ve girişi kontrol eder
+    T->>S: Sayaç no, endeks, terminal ve personel bilgisi
+    S->>S: Faturayı hesaplar ve kaydeder
+    S-->>T: Fatura kalemleri, ödenmemiş faturalar, basılacak mesajlar
+    T->>R: Faturayı yerinde basar
 ```
 
-The terminal sends the reading and prints the answer. **All billing calculation stays on the server**, so tariffs and
-tax rules live in one place and a price change needs no update in the field.
+Terminal endeksi gönderir, gelen yanıtı basar. **Hesaplamanın tamamı sunucudadır.** Tarife ve vergi kuralları tek yerde
+durur, fiyat değiştiğinde sahadaki cihazları güncellemek gerekmez.
 
-## What the client does
+## İstemcinin yaptıkları
 
-- **Invoicing:** issue an invoice, reprint the last one, or list and print copies of earlier invoices. If the meter is
-  the one just billed, it asks before issuing again.
-- **Customer lookup:** by meter or subscriber number, including unpaid invoices.
-- **Field notices:** print a notice chosen from a list that the server maintains.
-- **Location tracking:** sends the GPS position together with the cell tower ID, every five minutes by default once
-  tracking is on.
-- **Remote control by SMS:** an authorised phone can start or stop tracking, change its interval, reprint the last
-  invoice or restart the terminal. Every incoming message is logged, authorised or not.
-- **Photos:** take a picture on site and attach a written note.
-- **Access control:** both the device's hardware IDs and the user's login must be accepted. Sign-ins are logged.
+- **Faturalama:** Fatura keser, son faturayı yeniden basar, önceki faturaları listeleyip suretini çıkarır. Son fatura
+  aynı sayaca aitse yeniden kesmeden önce onay ister.
+- **Abone sorgulama:** Sayaç veya abone numarasıyla çalışır, ödenmemiş faturaları da gösterir.
+- **Saha bildirimleri:** Sunucudan gelen listeden seçilen bildirimi basar.
+- **Konum takibi:** GPS konumunu baz istasyonu bilgisiyle birlikte gönderir. Takip açıldığında varsayılan aralık beş
+  dakikadır.
+- **SMS ile uzaktan komut:** Yetkili bir telefon takibi açıp kapatabilir, aralığını değiştirebilir, son faturayı yeniden
+  bastırabilir veya terminali yeniden başlatabilir. Yetkili olsun olmasın gelen her mesaj kaydedilir.
+- **Fotoğraf:** Sahada fotoğraf çeker ve yazılı açıklama ekler.
+- **Erişim kontrolü:** Hem cihazın donanım kimlikleri hem de kullanıcının girişi doğrulanır. Girişler kaydedilir.
 
-## Design decisions
+## Tasarım kararları
 
-| Decision | Why | Cost |
+| Karar | Gerekçe | Bedeli |
 |---|---|---|
-| Thin client, calculation on the server | One source of truth for prices and tax | No connection, no invoice |
-| Configurable trigger buttons | Scan only, look up, or invoice directly, with one hand | More states to handle |
-| SMS as a control channel | Does not depend on the data connection or the web service | Trust rests on the sender's number |
-| Cell tower ID sent next to GPS | Gives a rough position when GPS has no fix | Low accuracy |
-| Mobile module switched on and off by the application, reduced backlight | Longer battery life in the field | Extra start-up time |
+| İnce istemci, hesaplama sunucuda | Fiyat ve vergi için tek doğru kaynak | Bağlantı yoksa fatura kesilemez |
+| Görevi ayarlanabilen tetik tuşları | Tek elle yalnızca okuma, sorgulama veya doğrudan faturalama | Yönetilecek daha çok durum |
+| Komut kanalı olarak SMS | Veri bağlantısına ve web servisine bağlı değil | Güven, gönderen numaraya dayanır |
+| GPS ile birlikte baz istasyonu bilgisi | GPS konum bulamadığında yaklaşık yer verir | Düşük hassasiyet |
+| Mobil modülün uygulama tarafından açılıp kapatılması, kısılmış ekran ışığı | Sahada daha uzun pil ömrü | Açılışta ek bekleme |
 
-## What I would do differently today
+## Bugün olsa neyi farklı yapardım
 
-- **Offline first.** Queue readings on the device and sync them with an idempotency key, instead of requiring a
-  connection for every invoice.
-- **Real transport security.** HTTPS and a short-lived token per device. The 2012 client used plain HTTP and one
-  shared service account.
-- **Signed remote commands.** A sender's phone number can be spoofed, so it should not be the only check.
-- **Smaller parts.** The main form is over 3,000 lines. Hardware, billing and screens belong in separate layers behind
-  interfaces, so the billing flow can be tested without a terminal.
-- **Asynchronous calls.** The interface waits while the service responds.
+- **Önce çevrimdışı.** Her fatura için bağlantı şart koşmak yerine okumaları cihazda kuyruğa alır, mükerrer kaydı önleyen
+  bir işlem anahtarıyla (idempotency key) eşitlerdim.
+- **Gerçek iletişim güvenliği.** HTTPS ve cihaz başına kısa ömürlü belirteç (token) kullanırdım. 2012'deki istemci düz
+  HTTP ve tek bir ortak servis hesabı kullanıyordu.
+- **İmzalı uzaktan komutlar.** Gönderen numara taklit edilebilir, tek kontrol bu olmamalı.
+- **Daha küçük parçalar.** Ana form 3.000 satırı aşıyor. Donanım, faturalama ve ekranlar arayüzlerin (interface)
+  arkasında ayrı katmanlarda olmalı ki fatura akışı terminal olmadan test edilebilsin.
+- **Eşzamansız çağrılar.** Servis yanıt verene kadar arayüz bekliyor.
 
-I still work where hardware meets software. For my current approach to device security and testing, see
-[MCPWatch](https://github.com/suleymangunel/MCPWatch).
+Bugün de donanımla yazılımın buluştuğu yerde çalışıyorum. Cihaz güvenliği ve test konusundaki güncel yaklaşımım için
+[MCPWatch](https://github.com/suleymangunel/MCPWatch) projesine bakabilirsiniz.
 
-## Repository layout
+## Depo yapısı
 
-| Path | Content |
+| Yol | İçerik |
 |---|---|
-| [`legacy/OFMC`](legacy/OFMC) | The handheld client |
-| [`legacy/OFMC/AnaFRM.cs`](legacy/OFMC/AnaFRM.cs) | Main screen: invoicing, printing, GPS, SMS, camera |
-| [`legacy/OFMC/LoginFRM.cs`](legacy/OFMC/LoginFRM.cs) | Device and user sign-in |
-| [`legacy/OFMC/Program.cs`](legacy/OFMC/Program.cs) | Start-up, mobile module, keys and backlight |
-| [`legacy/OFMC/Web References`](legacy/OFMC/Web%20References) | Service contracts (WSDL) |
-| [`legacy/OFMCSetup`](legacy/OFMCSetup) | Installer project |
+| [`legacy/OFMC`](legacy/OFMC) | El terminali istemcisi |
+| [`legacy/OFMC/AnaFRM.cs`](legacy/OFMC/AnaFRM.cs) | Ana ekran: faturalama, yazdırma, GPS, SMS, kamera |
+| [`legacy/OFMC/LoginFRM.cs`](legacy/OFMC/LoginFRM.cs) | Cihaz ve kullanıcı girişi |
+| [`legacy/OFMC/Program.cs`](legacy/OFMC/Program.cs) | Açılış, mobil modül, tuşlar ve klavye ışığı |
+| [`legacy/OFMC/Web References`](legacy/OFMC/Web%20References) | Servis sözleşmeleri (WSDL) |
+| [`legacy/OFMCSetup`](legacy/OFMCSetup) | Kurulum projesi |
 
-The code is published for reference and carries no open-source licence. See [`legacy/README.md`](legacy/README.md) for
-what was changed before publishing.
+Kod yalnızca inceleme amacıyla yayımlanmıştır, açık kaynak lisansı yoktur. Yayımlamadan önce nelerin değiştirildiği
+[`legacy/README.md`](legacy/README.md) dosyasında.

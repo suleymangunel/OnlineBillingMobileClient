@@ -1,27 +1,17 @@
-# Legacy source (2012)
+Türkçe | [English](README.en.md)
 
-The original handheld client, kept as it was written, apart from the changes below. Identifiers, comments and screen
-texts are in Turkish.
+# Özgün kaynak kod (2012)
 
-**Changed before publishing**
+El terminalinde çalışan özgün istemci. Aşağıdaki değişiklikler dışında yazıldığı gibi bırakılmıştır.
 
-- Service user name and password, server addresses, a phone number and the company name are replaced with placeholders.
-- The company logo and the invoice template are replaced with grey images.
-- Compiled files and build output are removed.
+**Yayımlamadan önce değiştirilenler**
 
-**Building it.** This is not expected to build or run as it is. It needs Visual Studio 2008 with the Windows Mobile
-SDK, Casio's device libraries, an IT-9000 terminal, and the server side, which is not published.
+- Servis kullanıcı adı ve şifresi, sunucu adresleri, bir telefon numarası ve şirket adı yerine örnek değerler kondu.
+- Şirket logosu ve fatura şablonu yerine gri görseller kondu.
+- Derlenmiş dosyalar ve derleme çıktıları kaldırıldı.
 
-**Third-party code.** `RIL.cs` is based on code by [Dale Lane](http://dalelane.co.uk/blog/?p=241), and `GMM.cs` on code
-by Neil Young, as credited in the files.
+**Derleme.** Bu hâliyle derlenmesi veya çalışması beklenmez. Windows Mobile SDK kurulu Visual Studio 2008, Casio'nun cihaz
+kütüphaneleri, bir IT-9000 terminali ve yayımlanmamış olan sunucu tarafı gerekir.
 
-**A few Turkish names**
-
-| In the code | Meaning |
-|---|---|
-| `FaturaKes` | Issue an invoice |
-| `FaturaYaz` | Print an invoice |
-| `Suret` | Copy of an issued invoice |
-| `Abone`, `Sayaç`, `Endeks` | Subscriber, meter, meter index |
-| `Bildirim` | Notice |
-| `BilgiAl` | Look up a customer |
+**Üçüncü taraf kod.** Dosyalarda da belirtildiği gibi `RIL.cs`, [Dale Lane](http://dalelane.co.uk/blog/?p=241)'in,
+`GMM.cs` ise Neil Young'ın koduna dayanır.
