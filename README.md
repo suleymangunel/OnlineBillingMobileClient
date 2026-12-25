@@ -3,7 +3,7 @@ Türkçe | [English](README.en.md)
 # Doğal Gaz Dağıtımında Çevrimiçi Faturalama
 
 <p align="center">
-  <img src="docs/casio-it-9000.jpg" alt="Üstünde termal yazıcı bulunan Casio IT-9000 el terminali" width="240"><br>
+  <img src="docs/casio-it-9000.png" alt="Üstünde termal yazıcı bulunan Casio IT-9000 el terminali" width="240"><br>
   <sub>Casio IT-9000, üstünde dahili termal yazıcısıyla. Ürün görseli: Casio.</sub>
 </p>
 
