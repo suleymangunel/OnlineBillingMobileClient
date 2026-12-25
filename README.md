@@ -2,6 +2,11 @@ Türkçe | [English](README.en.md)
 
 # Doğal Gaz Dağıtımında Çevrimiçi Faturalama
 
+<p align="center">
+  <img src="docs/casio-it-9000.jpg" alt="Üstünde termal yazıcı bulunan Casio IT-9000 el terminali" width="240"><br>
+  <sub>Casio IT-9000, üstünde dahili termal yazıcısıyla. Ürün görseli: Casio.</sub>
+</p>
+
 **Vaka çalışması, 2012.** Bir doğal gaz dağıtım şirketi, saha faturalamasını çevrimdışından çevrimiçine taşıdı. Sayaç
 okuma görevlisi sayacın barkodunu okutuyor, fatura merkezde hesaplanıp mobil ağ üzerinden geliyor ve abonenin kapısında
 basılıyordu.

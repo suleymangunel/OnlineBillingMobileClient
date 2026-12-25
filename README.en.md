@@ -2,6 +2,11 @@
 
 # Online Billing for a Natural Gas Utility
 
+<p align="center">
+  <img src="docs/casio-it-9000.jpg" alt="Casio IT-9000 handheld terminal with a thermal printer at the top" width="240"><br>
+  <sub>Casio IT-9000 with its built-in thermal printer at the top. Product image: Casio.</sub>
+</p>
+
 **Case study, 2012.** A gas distribution company moved its field billing from offline to online. Meter readers could
 scan a gas meter, get the invoice calculated by the back office over the mobile network, and print it at the
 customer's door.
