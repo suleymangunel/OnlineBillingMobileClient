@@ -24,8 +24,11 @@ depoda yok.
 
 ## Neden uğraştım?
 
-Çevrimdışı çalışırken terminal ile fatura sistemi ancak eşitleme yapılınca aynı şeyi biliyordu. O ana kadar basılan
-fatura eski veriye dayanabiliyor, merkez de sahada ne olup bittiğini göremiyordu.
+Öncesinde başka bir şirketin çevrimdışı altyapısını kullanıyor, her ay lisans ve destek parası ödüyorduk. Kendi
+sistemimizi yazarak şirketi bu masraftan kurtardım.
+
+Tek mesele para da değildi. Çevrimdışı çalışırken terminal ile fatura sistemi ancak eşitleme yapılınca aynı şeyi
+biliyordu. O ana kadar basılan fatura eski veriye dayanabiliyor, merkez de sahada ne olup bittiğini göremiyordu.
 
 Çevrimiçine geçince bu dert bitiyor ama yük bu sefer cihaza biniyor. Cihaz mobil bağlantıya muhtaç, bir sürü donanımla
 aynı anda konuşuyor, üstelik pille çalışıyor. Bir de onu sayacın başında, ayakta duran biri kullanacak. İstemciyi

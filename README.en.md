@@ -25,8 +25,11 @@ this repository.
 
 ## Why I bothered
 
-When we worked offline, the handheld and the billing system only agreed after a sync. Until then a printed invoice could
-be based on old data, and the office couldn't see what was going on in the field.
+Before this, we ran on another company's offline system and paid them licence and support fees every month. By writing our
+own, I freed the company from that cost.
+
+It wasn't only about money, though. When we worked offline, the handheld and the billing system only agreed after a sync.
+Until then a printed invoice could be based on old data, and the office couldn't see what was going on in the field.
 
 Going online fixes that, but it puts the weight on the device. It needs a mobile connection, talks to a lot of hardware
 at once and runs on a battery. And the person using it is standing in front of a gas meter. I kept all of that in mind
