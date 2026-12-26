@@ -82,6 +82,15 @@ kuralları tek yerde duruyor, fiyat değişince sahadaki cihazlara tek tek dokun
 - **Fotoğraf:** Görevli sahada fotoğraf çekip altına not yazabiliyor.
 - **Giriş kontrolü:** Hem cihazın donanım kimliklerine hem de kullanıcıya bakıyorum. Girişler de kaydediliyor.
 
+## Ekranlar
+
+2012'de yazdığım istemci, Windows Mobile emülatöründe çalışırken. Casio donanımının ve sunucunun yerine sahtelerini koydum,
+abone bilgileri de uydurma.
+
+| Abone bilgisi | Sorgulanıyor | Ödenmemiş faturalar | Saha bildirimleri |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screens/customer.png" alt="Sayaç numarasıyla sorgulanan örnek abonenin bilgileri" width="200"> | <img src="docs/screens/searching.png" alt="Sunucudan cevap beklerken grileşen ekran" width="200"> | <img src="docs/screens/unpaid-invoices.png" alt="Abonenin ödenmemiş faturalarının listesi" width="200"> | <img src="docs/screens/notices.png" alt="Basılacak bildirimin seçildiği liste" width="200"> |
+
 ## Terminalin dışında kalanlar
 
 İş terminalle bitmedi. Terminallerin GPS konumunu Google Haritalar üzerinde izlenebilir hâle getirdim, kamerayla çekilen

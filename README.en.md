@@ -83,6 +83,15 @@ changes.
 - **Photos:** the reader can take a picture on site and add a note to it.
 - **Access control:** I check both the device's hardware IDs and the user. Sign-ins are logged as well.
 
+## Screens
+
+The client I wrote in 2012, running in the Windows Mobile emulator. I replaced the Casio hardware and the server with
+stand-ins, and the customer data is made up. The interface is in Turkish.
+
+| Customer details | Looking up | Unpaid invoices | Field notices |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screens/customer.png" alt="Details of a sample customer looked up by meter number" width="200"> | <img src="docs/screens/searching.png" alt="The screen turns grey while waiting for the server" width="200"> | <img src="docs/screens/unpaid-invoices.png" alt="List of the customer's unpaid invoices" width="200"> | <img src="docs/screens/notices.png" alt="List for choosing the notice to print" width="200"> |
+
 ## Beyond the handheld
 
 The work didn't end with the terminal. I made the terminals' GPS positions trackable on Google Maps and had the photos
