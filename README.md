@@ -7,31 +7,31 @@ Türkçe | [English](README.en.md)
   <sub>Casio IT-9000, üstünde dahili termal yazıcısıyla. Ürün görseli: Casio.</sub>
 </p>
 
-**Vaka çalışması, 2012.** Bir doğal gaz dağıtım şirketi, saha faturalamasını çevrimdışından çevrimiçine taşıdı. Sayaç
-okuma görevlisi sayacın barkodunu okutuyor, fatura merkezde hesaplanıp mobil ağ üzerinden geliyor ve abonenin kapısında
-basılıyordu.
+2012'de bir doğal gaz dağıtım şirketinin saha faturalamasını çevrimdışından çevrimiçine taşıdım. Casio IT-9000 el
+terminallerini satın aldım, terminalde çalışan istemciyi de arkasındaki sunucu yazılımını da kendim tasarlayıp yazdım.
+
+Sonuçta iş şuna döndü: Sayaç okuma görevlisi sayacın barkodunu okutuyor, endeksi giriyor, fatura merkezde hesaplanıp
+mobil ağdan geri geliyor ve abonenin kapısında basılıyordu. Ayda on binlerce fatura bu yoldan geçti.
 
 | | |
 |---|---|
-| **Ölçek** | Ayda on binlerce fatura |
-| **Cihaz** | Casio IT-9000 endüstriyel el terminali: barkod okuyucu, dahili yazıcı, GPS, kamera, mobil veri |
+| **Cihaz** | Casio IT-9000: barkod okuyucu, dahili yazıcı, GPS, kamera, mobil veri |
 | **İstemci** | C#, .NET Compact Framework 3.5, Windows Mobile, P/Invoke ile yerel (native) çağrılar |
-| **Sunucu tarafı** | SOAP web servisleri, MS SQL Server ve Oracle 11g |
-| **Rolüm** | Terminalleri satın aldım; istemci ve sunucu yazılımını tasarlayıp geliştirdim |
+| **Sunucu** | SOAP web servisleri, MS SQL Server ve Oracle 11g |
 
-El terminalinde çalışan özgün istemci, hassas değerleri maskelenmiş olarak [`legacy/`](legacy/) klasöründe. Sunucu
-tarafı bu depoda yer almıyor.
+Terminalde çalışan kodu [`legacy/`](legacy/) klasörüne koydum, sadece hassas bilgileri maskeledim. Sunucu tarafı bu
+depoda yok.
 
-## Problem
+## Neden uğraştım?
 
-Çevrimdışı faturalamada terminal ile fatura sistemi ancak eşitleme yapıldığında aynı bilgiye sahip olur. O ana kadar
-basılan fatura eski veriye dayanabilir, merkez de sahada ne olduğunu göremez.
+Çevrimdışı çalışırken terminal ile fatura sistemi ancak eşitleme yapılınca aynı şeyi biliyordu. O ana kadar basılan
+fatura eski veriye dayanabiliyor, merkez de sahada ne olup bittiğini göremiyordu.
 
-Çevrimiçine geçmek bunu çözer, ama zorluğu cihaza taşır. Cihaz mobil bağlantıya bağımlı hâle gelir, birçok donanımla
-aynı anda konuşur, pille çalışır ve sayacın başında ayakta duran biri tarafından rahatça
-kullanılabilmelidir.
+Çevrimiçine geçince bu dert bitiyor ama yük bu sefer cihaza biniyor. Cihaz mobil bağlantıya muhtaç, bir sürü donanımla
+aynı anda konuşuyor, üstelik pille çalışıyor. Bir de onu sayacın başında, ayakta duran biri kullanacak. İstemciyi
+yazarken aklımda hep bunlar vardı.
 
-## Nasıl çalışıyor
+## Nasıl çalışıyor?
 
 ```mermaid
 flowchart LR
@@ -46,7 +46,7 @@ flowchart LR
     SUP["Yetkilinin telefonu"] -.->|"SMS komutları"| UI
 ```
 
-### Fatura kesme akışı
+### Bir fatura nasıl kesiliyor?
 
 ```mermaid
 sequenceDiagram
@@ -62,66 +62,69 @@ sequenceDiagram
     T->>R: Faturayı yerinde basar
 ```
 
-Terminal endeksi gönderir, gelen yanıtı basar. **Hesaplamanın tamamı sunucudadır.** Tarife ve vergi kuralları tek yerde
-durur, fiyat değiştiğinde sahadaki cihazları güncellemek gerekmez.
+Terminal endeksi gönderiyor, gelen cevabı basıyor, o kadar. **Bütün hesabı bilerek sunucuda bıraktım.** Tarife ve vergi
+kuralları tek yerde duruyor, fiyat değişince sahadaki cihazlara tek tek dokunmak gerekmiyor.
 
-## İstemcinin yaptıkları
+## Terminale neler koydum?
 
-- **Faturalama:** Fatura keser, son faturayı yeniden basar, önceki faturaları listeleyip suretini çıkarır. Son fatura
-  aynı sayaca aitse yeniden kesmeden önce onay ister.
-- **Abone sorgulama:** Sayaç veya abone numarasıyla çalışır, ödenmemiş faturaları da gösterir.
-- **Saha bildirimleri:** Sunucudan gelen listeden seçilen bildirimi basar.
-- **Konum takibi:** GPS konumunu baz istasyonu bilgisiyle birlikte gönderir. Takip açıldığında varsayılan aralık beş
-  dakikadır.
-- **SMS ile uzaktan komut:** Yetkili bir telefon takibi açıp kapatabilir, aralığını değiştirebilir, son faturayı yeniden
-  bastırabilir veya terminali yeniden başlatabilir. Yetkili olsun olmasın gelen her mesaj kaydedilir.
-- **Fotoğraf:** Sahada fotoğraf çeker ve yazılı açıklama ekler.
-- **Erişim kontrolü:** Hem cihazın donanım kimlikleri hem de kullanıcının girişi doğrulanır. Girişler kaydedilir.
+- **Faturalama:** Fatura kesiyor, son faturayı yeniden basıyor, eski faturaları listeleyip suretini çıkarıyor. Aynı
+  sayaca üst üste fatura kesilmesin diye araya bir onay sorusu koydum.
+- **Abone sorgulama:** Sayaç ya da abone numarasıyla arıyorsunuz, ödenmemiş faturalar da geliyor.
+- **Saha bildirimleri:** Bildirim listesi sunucudan geliyor, görevli seçip basıyor.
+- **Konum takibi:** GPS konumunu baz istasyonu bilgisiyle birlikte gönderiyor. Takip açıkken, ayar değiştirilmediyse beş
+  dakikada bir.
+- **SMS ile uzaktan komut:** Yetkili bir telefondan SMS atıp takibi açıp kapatabiliyor, aralığını değiştirebiliyor, son
+  faturayı yeniden bastırabiliyor, hatta terminali yeniden başlatabiliyorsunuz. Yetkili olsun olmasın gelen her mesajın
+  kaydını tutuyorum.
+- **Fotoğraf:** Görevli sahada fotoğraf çekip altına not yazabiliyor.
+- **Giriş kontrolü:** Hem cihazın donanım kimliklerine hem de kullanıcıya bakıyorum. Girişler de kaydediliyor.
 
-## Terminalin çevresindeki sistem
+## Terminalin dışında kalanlar
 
-- **Saha takibi:** Terminallerin GPS konumu Google Haritalar üzerinde izleniyordu.
-- **Görüntü sunucusu:** Terminal kamerasıyla çekilen fotoğraflar sunucuya aktarılıyordu.
-- **Banka entegrasyonu:** Bankalarla entegrasyon ve eşzamanlı fatura aktarımı için web servisleri hazırladım.
+İş terminalle bitmedi. Terminallerin GPS konumunu Google Haritalar üzerinde izlenebilir hâle getirdim, kamerayla çekilen
+fotoğrafları bir görüntü sunucusuna aktardım. Bankalarla entegrasyon ve eşzamanlı fatura aktarımı için gereken web
+servislerini de hazırladım.
 
-## Tasarım kararları
+## Verdiğim kararlar ve bedelleri
 
-| Karar | Gerekçe | Bedeli |
+| Ne yaptım? | Neden? | Bedeli ne oldu? |
 |---|---|---|
-| İnce istemci, hesaplama sunucuda | Fiyat ve vergi için tek doğru kaynak | Bağlantı yoksa fatura kesilemez |
-| Görevi ayarlanabilen tetik tuşları | Tek elle yalnızca okuma, sorgulama veya doğrudan faturalama | Yönetilecek daha çok durum |
-| Komut kanalı olarak SMS | Veri bağlantısına ve web servisine bağlı değil | Güven, gönderen numaraya dayanır |
-| GPS ile birlikte baz istasyonu bilgisi | GPS konum bulamadığında yaklaşık yer verir | Düşük hassasiyet |
-| Mobil modülün uygulama tarafından açılıp kapatılması, kısılmış ekran ışığı | Sahada daha uzun pil ömrü | Açılışta ek bekleme |
+| Hesabı sunucuda bıraktım, istemciyi ince tuttum | Fiyat ve vergi için tek doğru kaynak olsun | Bağlantı yoksa fatura da yok |
+| Tetik tuşlarının görevini ayarlanabilir yaptım | Tek elle okuma, sorgulama ya da doğrudan faturalama yapılabilsin | Yönetmem gereken durum sayısı arttı |
+| Uzaktan komut için SMS'i seçtim | Veri bağlantısı ya da web servisi çalışmasa da ulaşabileyim | Güven, gönderen numaraya kaldı |
+| GPS'in yanına baz istasyonu bilgisini ekledim | GPS konum bulamayınca en azından yaklaşık yeri bileyim | Hassasiyeti düşük |
+| Mobil modülü uygulamadan açıp kapattım, ekran ışığını kıstım | Pil sahada daha uzun dayansın | Açılışta biraz daha bekleniyor |
 
-## Bugün olsa neyi farklı yapardım
+## Bugün yazsam neyi farklı yapardım?
 
-- **Önce çevrimdışı.** Her fatura için bağlantı şart koşmak yerine okumaları cihazda kuyruğa alır, mükerrer kaydı önleyen
-  bir işlem anahtarıyla (idempotency key) eşitlerdim.
-- **Gerçek iletişim güvenliği.** HTTPS ve cihaz başına kısa ömürlü belirteç (token) kullanırdım. 2012'deki istemci düz
-  HTTP ve tek bir ortak servis hesabı kullanıyordu.
-- **İmzalı uzaktan komutlar.** Gönderen numara taklit edilebilir, tek kontrol bu olmamalı.
-- **Daha küçük parçalar.** Ana form 3.000 satırı aşıyor. Donanım, faturalama ve ekranlar arayüzlerin (interface)
-  arkasında ayrı katmanlarda olmalı ki fatura akışı terminal olmadan test edilebilsin.
-- **Eşzamansız çağrılar.** Servis yanıt verene kadar arayüz bekliyor.
+- **Önce çevrimdışı çalışırdı.** Her fatura için bağlantı şart koşmazdım. Okumaları cihazda kuyruğa alır, mükerrer kaydı
+  önleyen bir işlem anahtarıyla (idempotency key) sonradan eşitlerdim.
+- **İletişimi doğru dürüst korurdum.** HTTPS ve cihaz başına kısa ömürlü belirteç (token) kullanırdım. 2012'deki istemci
+  düz HTTP ile, tek bir ortak servis hesabı üzerinden konuşuyordu.
+- **Uzaktan komutları imzalardım.** Gönderen numara taklit edilebiliyor, tek başına ona güvenmezdim.
+- **Kodu bölerdim.** Ana form 3.000 satırı geçiyor, evet. Donanımı, faturalamayı ve ekranları arayüzlerin (interface)
+  arkasında ayrı katmanlara koyardım ki fatura akışını elimde terminal olmadan da test edebileyim.
+- **Servis çağrılarını eşzamansız yapardım.** Şu an sunucu cevap verene kadar ekran bekliyor.
 
-Bugün de donanımla yazılımın buluştuğu yerde çalışıyorum. Cihaz güvenliği ve test konusundaki güncel yaklaşımım için
-[MCPWatch](https://github.com/suleymangunel/MCPWatch) projesine bakabilirsiniz.
+Donanımla yazılımın buluştuğu yerde çalışmayı hâlâ seviyorum. Cihaz güvenliğine ve teste bugün nasıl baktığımı merak
+ederseniz [MCPWatch](https://github.com/suleymangunel/MCPWatch) projeme göz atabilirsiniz.
 
 ## Türkiye'de ilkler
 
+Bu projede gurur duyduğum iki şey var:
+
 - Casio IT-9000'i Türkiye'de ticari bir uygulamada kullanan ilk geliştirici oldum.
-- TL simgesini (₺) terminalde ekranda ve çıktıda kullanılacak şekilde gömdüm. Bunu yapan ilk şirket olduk, başkaları da
-  çözümü izledi. Faturada simge, `AbakuTLSymSans` yazı tipindeki `0xA8` karakteriyle günlük harcama ve fatura toplamı
-  için basılıyor: [`AnaFRM.cs`](legacy/OFMC/AnaFRM.cs#L1165-L1166).
+- TL simgesini (₺) terminale gömdüm, hem ekranda hem çıktıda kullanabildik. Bunu yapan ilk şirket biz olduk, sonra
+  başkaları da aynı yoldan gitti. Simge faturada `AbakuTLSymSans` yazı tipindeki `0xA8` karakteriyle, günlük harcama ve
+  fatura toplamının yanına basılıyor: [`AnaFRM.cs`](legacy/OFMC/AnaFRM.cs#L1165-L1166).
 
   ```csharp
   g.DrawString(((char)0xA8).ToString(), new Font("AbakuTLSymSans", 13 - 1, FontStyle.Regular), ...); // fatura toplamı
   ```
 
-## Depo yapısı
+## Kodda ne nerede?
 
-| Yol | İçerik |
+| Yol | İçinde ne var? |
 |---|---|
 | [`legacy/OFMC`](legacy/OFMC) | El terminali istemcisi |
 | [`legacy/OFMC/AnaFRM.cs`](legacy/OFMC/AnaFRM.cs) | Ana ekran: faturalama, yazdırma, GPS, SMS, kamera |
@@ -130,12 +133,12 @@ Bugün de donanımla yazılımın buluştuğu yerde çalışıyorum. Cihaz güve
 | [`legacy/OFMC/Web References`](legacy/OFMC/Web%20References) | Servis sözleşmeleri (WSDL) |
 | [`legacy/OFMCSetup`](legacy/OFMCSetup) | Kurulum projesi |
 
-Kod yalnızca inceleme amacıyla yayımlanmıştır, açık kaynak lisansı yoktur. Yayımlamadan önce nelerin değiştirildiği
-[`legacy/README.md`](legacy/README.md) dosyasında.
+Kodu inceleyin diye paylaştım, açık kaynak lisansı yok. Yayımlamadan önce neleri değiştirdiğimi ve başkalarının kodundan
+yararlandığım iki dosyayı [`legacy/README.md`](legacy/README.md) dosyasında yazdım.
 
-## Yazar
+## Ben kimim?
 
-**Süleyman Günel**, 1990'lardan beri yazılım geliştiriyor. Şubat 1994'te TÜBİTAK'ın "Ayın Genç Programcısı"
-seçildi.
+Ben Süleyman Günel. 1990'lardan beri yazılım geliştiriyorum. Şubat 1994'te TÜBİTAK beni "Ayın Genç Programcısı" seçmişti.
+
 [suleymangunel.com](https://suleymangunel.com) · [LinkedIn](https://www.linkedin.com/in/suleymangunel) ·
 [GitHub](https://github.com/suleymangunel)

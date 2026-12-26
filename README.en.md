@@ -7,28 +7,30 @@
   <sub>Casio IT-9000 with its built-in thermal printer at the top. Product image: Casio.</sub>
 </p>
 
-**Case study, 2012.** A gas distribution company moved its field billing from offline to online. Meter readers could
-scan a gas meter, get the invoice calculated by the back office over the mobile network, and print it at the
-customer's door.
+In 2012 I moved a natural gas company's field billing from offline to online. I bought the Casio IT-9000 handhelds, then
+designed and wrote both the client that runs on them and the server software behind it.
+
+In practice it worked like this: the meter reader scanned the barcode on the meter and typed in the index, the back
+office calculated the invoice and sent it back over the mobile network, and it was printed at the customer's door. Tens
+of thousands of invoices a month went out this way.
 
 | | |
 |---|---|
-| **Scale** | Tens of thousands of invoices a month |
-| **Device** | Casio IT-9000 rugged handheld: barcode imager, built-in printer, GPS, camera, mobile data |
+| **Device** | Casio IT-9000: barcode imager, built-in printer, GPS, camera, mobile data |
 | **Client** | C#, .NET Compact Framework 3.5, Windows Mobile, native calls through P/Invoke |
-| **Back end** | SOAP web services, MS SQL Server and Oracle 11g |
-| **My role** | Purchased the terminals; designed and built the client and the server software |
+| **Server** | SOAP web services, MS SQL Server and Oracle 11g |
 
-The original handheld client is in [`legacy/`](legacy/), with sensitive values masked. The server side is not part of
+The code that ran on the handheld is in [`legacy/`](legacy/), with the sensitive bits masked. The server side isn't in
 this repository.
 
-## The problem
+## Why I bothered
 
-With offline billing, the handheld and the billing system only agree after synchronisation. Until then, a printed
-invoice can be based on old data, and the office cannot see what is happening in the field.
+When we worked offline, the handheld and the billing system only agreed after a sync. Until then a printed invoice could
+be based on old data, and the office couldn't see what was going on in the field.
 
-Going online fixes that, but moves the difficulty to the device. It has to depend on a mobile connection, talk to
-several kinds of hardware, last on a battery, and stay usable for someone standing at a gas meter.
+Going online fixes that, but it puts the weight on the device. It needs a mobile connection, talks to a lot of hardware
+at once and runs on a battery. And the person using it is standing in front of a gas meter. I kept all of that in mind
+while writing the client.
 
 ## How it works
 
@@ -45,7 +47,7 @@ flowchart LR
     SUP["Supervisor's phone"] -.->|"SMS commands"| UI
 ```
 
-### Issuing an invoice
+### How an invoice gets issued
 
 ```mermaid
 sequenceDiagram
@@ -61,66 +63,69 @@ sequenceDiagram
     T->>R: Print the invoice on the spot
 ```
 
-The terminal sends the reading and prints the answer. **All billing calculation stays on the server**, so tariffs and
-tax rules live in one place and a price change needs no update in the field.
+The terminal sends the reading and prints whatever comes back, that's all. **I kept all the calculation on the server on
+purpose.** Tariffs and tax rules live in one place, and nobody has to touch the devices in the field when a price
+changes.
 
-## What the client does
+## What I put in the client
 
-- **Invoicing:** issue an invoice, reprint the last one, or list and print copies of earlier invoices. If the meter is
-  the one just billed, it asks before issuing again.
-- **Customer lookup:** by meter or subscriber number, including unpaid invoices.
-- **Field notices:** print a notice chosen from a list that the server maintains.
-- **Location tracking:** sends the GPS position together with the cell tower ID, every five minutes by default once
+- **Invoicing:** it issues invoices, reprints the last one, and lists earlier ones to print copies. I added a
+  confirmation so the same meter doesn't get billed twice in a row by accident.
+- **Customer lookup:** search by meter or subscriber number. Unpaid invoices come up too.
+- **Field notices:** the list comes from the server, the reader picks one and prints it.
+- **Location tracking:** sends the GPS position along with the cell tower ID, every five minutes by default when
   tracking is on.
-- **Remote control by SMS:** an authorised phone can start or stop tracking, change its interval, reprint the last
-  invoice or restart the terminal. Every incoming message is logged, authorised or not.
-- **Photos:** take a picture on site and attach a written note.
-- **Access control:** both the device's hardware IDs and the user's login must be accepted. Sign-ins are logged.
+- **Remote control by SMS:** from an authorised phone you can start or stop tracking, change its interval, reprint the
+  last invoice or even restart the terminal. I log every incoming message, authorised or not.
+- **Photos:** the reader can take a picture on site and add a note to it.
+- **Access control:** I check both the device's hardware IDs and the user. Sign-ins are logged as well.
 
-## The system around the terminal
+## Beyond the handheld
 
-- **Field tracking:** terminal GPS positions were followed on Google Maps.
-- **Image server:** photos taken with the terminal camera were transferred to a server.
-- **Bank integration:** I built the web services for integration with banks and simultaneous bill transfer.
+The work didn't end with the terminal. I made the terminals' GPS positions trackable on Google Maps and had the photos
+from their cameras transferred to an image server. I also built the web services for bank integration and simultaneous
+bill transfer.
 
-## Design decisions
+## Decisions I made, and what they cost
 
-| Decision | Why | Cost |
+| What I did | Why | What it cost |
 |---|---|---|
-| Thin client, calculation on the server | One source of truth for prices and tax | No connection, no invoice |
-| Configurable trigger buttons | Scan only, look up, or invoice directly, with one hand | More states to handle |
-| SMS as a control channel | Does not depend on the data connection or the web service | Trust rests on the sender's number |
-| Cell tower ID sent next to GPS | Gives a rough position when GPS has no fix | Low accuracy |
-| Mobile module switched on and off by the application, reduced screen backlight | Longer battery life in the field | Extra start-up time |
+| Kept the calculation on the server and the client thin | One source of truth for prices and tax | No connection, no invoice |
+| Made the trigger buttons configurable | Scan, look up or invoice directly with one hand | More states for me to handle |
+| Chose SMS for remote commands | I could reach a terminal even without the data connection or web service | Trust rests on the sender's number |
+| Sent the cell tower ID next to GPS | At least a rough position when GPS has no fix | Low accuracy |
+| Switched the mobile module on and off from the app, dimmed the backlight | Make the battery last longer in the field | A slightly longer start-up |
 
-## What I would do differently today
+## What I'd do differently today
 
-- **Offline first.** Queue readings on the device and sync them with an idempotency key, instead of requiring a
-  connection for every invoice.
-- **Real transport security.** HTTPS and a short-lived token per device. The 2012 client used plain HTTP and one
+- **It would work offline first.** I wouldn't require a connection for every invoice. I'd queue readings on the device
+  and sync them later with an idempotency key.
+- **I'd protect the traffic properly.** HTTPS and a short-lived token per device. The 2012 client used plain HTTP and one
   shared service account.
-- **Signed remote commands.** A sender's phone number can be spoofed, so it should not be the only check.
-- **Smaller parts.** The main form is over 3,000 lines. Hardware, billing and screens belong in separate layers behind
-  interfaces, so the billing flow can be tested without a terminal.
-- **Asynchronous calls.** The interface waits while the service responds.
+- **I'd sign the remote commands.** A sender's number can be spoofed, so I wouldn't rely on it alone.
+- **I'd split the code up.** Yes, the main form is over 3,000 lines. I'd put hardware, billing and screens in separate
+  layers behind interfaces, so I could test the billing flow without a terminal in my hand.
+- **I'd make the service calls asynchronous.** Right now the screen waits until the server answers.
 
-I still work where hardware meets software. For my current approach to device security and testing, see
-[MCPWatch](https://github.com/suleymangunel/MCPWatch).
+I still love working where hardware meets software. If you're curious how I approach device security and testing these
+days, have a look at [MCPWatch](https://github.com/suleymangunel/MCPWatch).
 
 ## Firsts in Turkey
 
+There are two things in this project I'm proud of:
+
 - I was the first developer in Turkey to use the Casio IT-9000 in a commercial application.
-- I embedded the Turkish lira symbol (₺) in the terminal, on screen and on printouts. We were the first company to do
-  it, and others followed the solution. On the invoice, the symbol is character `0xA8` of the `AbakuTLSymSans` font,
-  printed for the daily spend and the invoice total: [`AnaFRM.cs`](legacy/OFMC/AnaFRM.cs#L1165-L1166).
+- I embedded the Turkish lira symbol (₺) in the terminal, so we could use it both on screen and on printouts. We were the
+  first company to do it, and others followed. On the invoice it's character `0xA8` of the `AbakuTLSymSans` font, printed
+  next to the daily spend and the invoice total: [`AnaFRM.cs`](legacy/OFMC/AnaFRM.cs#L1165-L1166).
 
   ```csharp
   g.DrawString(((char)0xA8).ToString(), new Font("AbakuTLSymSans", 13 - 1, FontStyle.Regular), ...); // invoice total
   ```
 
-## Repository layout
+## Where things are
 
-| Path | Content |
+| Path | What's in it |
 |---|---|
 | [`legacy/OFMC`](legacy/OFMC) | The handheld client |
 | [`legacy/OFMC/AnaFRM.cs`](legacy/OFMC/AnaFRM.cs) | Main screen: invoicing, printing, GPS, SMS, camera |
@@ -129,12 +134,13 @@ I still work where hardware meets software. For my current approach to device se
 | [`legacy/OFMC/Web References`](legacy/OFMC/Web%20References) | Service contracts (WSDL) |
 | [`legacy/OFMCSetup`](legacy/OFMCSetup) | Installer project |
 
-The code is published for reference and carries no open-source licence. See [`legacy/README.en.md`](legacy/README.en.md) for
-what was changed before publishing.
+I'm sharing the code so you can read it; it has no open-source licence. What I changed before publishing, and the two
+files that build on other people's code, are listed in [`legacy/README.en.md`](legacy/README.en.md).
 
-## Author
+## About me
 
-**Süleyman Günel** has been writing software since the 1990s. In February 1994, TÜBİTAK (the Scientific and
-Technological Research Council of Turkey) named him Teenage Programmer of the Month.
+I'm Süleyman Günel. I've been writing software since the 1990s. In February 1994, TÜBİTAK (the Scientific and
+Technological Research Council of Turkey) named me Teenage Programmer of the Month.
+
 [suleymangunel.com](https://suleymangunel.com) · [LinkedIn](https://www.linkedin.com/in/suleymangunel) ·
 [GitHub](https://github.com/suleymangunel)
