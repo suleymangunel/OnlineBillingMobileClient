@@ -114,7 +114,9 @@ days, have a look at [MCPWatch](https://github.com/suleymangunel/MCPWatch).
 
 There are two things in this project I'm proud of:
 
-- I was the first developer in Turkey to use the Casio IT-9000 in a commercial application.
+- I was the first in Turkey to put the Casio IT-9000 to commercial use, at the company I worked for. The device wasn't on sale in
+  Turkey yet, and it hadn't even been released in its finished form. I asked Casio's Turkish distributor for a prototype,
+  and that's how it started. Later, other distribution companies got in touch with us too.
 - I embedded the Turkish lira symbol (₺) in the terminal, so we could use it both on screen and on printouts. We were the
   first company to do it, and others followed. On the invoice it's character `0xA8` of the `AbakuTLSymSans` font, printed
   next to the daily spend and the invoice total: [`AnaFRM.cs`](legacy/OFMC/AnaFRM.cs#L1165-L1166).

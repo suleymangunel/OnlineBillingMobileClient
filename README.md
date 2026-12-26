@@ -113,7 +113,9 @@ ederseniz [MCPWatch](https://github.com/suleymangunel/MCPWatch) projeme göz ata
 
 Bu projede gurur duyduğum iki şey var:
 
-- Casio IT-9000'i Türkiye'de ticari bir uygulamada kullanan ilk geliştirici oldum.
+- Casio IT-9000'i Türkiye'de ticari olarak ilk ben, çalıştığım şirkette kullandırdım. O sırada cihaz Türkiye'de henüz
+  satılmıyordu, hatta tam bitmiş hâliyle piyasaya da çıkmamıştı. Casio'nun Türkiye distribütöründen prototip istedim, iş
+  öyle başladı. Sonrasında başka dağıtım şirketleri de bize ulaştı.
 - TL simgesini (₺) terminale gömdüm, hem ekranda hem çıktıda kullanabildik. Bunu yapan ilk şirket biz olduk, sonra
   başkaları da aynı yoldan gitti. Simge faturada `AbakuTLSymSans` yazı tipindeki `0xA8` karakteriyle, günlük harcama ve
   fatura toplamının yanına basılıyor: [`AnaFRM.cs`](legacy/OFMC/AnaFRM.cs#L1165-L1166).
